@@ -119,3 +119,27 @@ The product must retain Shatsu's own identity and design language. Auralis is th
 ## Next action
 
 Complete Batch 0 by mapping the major Android modules and configuration dependencies, then write the integration matrix and Batch 1 decision record.
+
+
+## Batch 1 progress — initial architecture map
+
+- Added `docs/SHATSU_ARCHITECTURE_AUDIT.md` in commit `f169515c85b628d472c5af8b1b7f2e31bc26321f`.
+- Mapped Android startup, Compose app shell, player/media service, catalog/provider boundary, local persistence, Listen Together/Connect, Sound Studio, build configuration and existing verification assets.
+- Confirmed the Android app currently exposes Home/Explore/Library as primary tabs, while Listen Together and Ambient are separate overlays/surfaces; Shatsu navigation still needs a route-by-route audit.
+- Confirmed Spotify is not isolated: Android catalog selection, Spotify session, playlist import/sync, metadata IDs, recording-match persistence and lyrics metadata reference it. The repository tree scan found 38 Spotify-named paths and no Audius-named paths.
+- Confirmed Room schema version 12 has explicit migrations but also uses `fallbackToDestructiveMigration()`; migration coverage and data-loss implications are a high-priority review item.
+- Confirmed Listen Together has Firestore compatibility plus optional Cloudflare WebSocket transport. The separate Connect subsystem must not be conflated with group listening.
+- Flagged YouTube stream resolution/client fallback and premium/PO-token-related code for policy and call-graph review before any playback changes.
+- No app code, production configuration, account data, APKs or runtime tests were changed/run.
+
+### Remaining Batch 1 work
+
+1. Complete player and MediaSession lifecycle/call-graph review.
+2. Complete navigation and deep-link inventory.
+3. Complete provider and legacy-data classification, including Spotify playlist sync and matching.
+4. Review Room entities, DAO contracts, migrations and migration tests.
+5. Review account, Firebase, Cloudflare and Listen Together protocol boundaries.
+6. Review Sound Studio processor order/native dependencies and ambient coexistence.
+7. Complete dependency/license/configuration inventory and CI/build prerequisite review.
+
+Current status: **initial architecture map documented; Batch 1 is still in progress.**
