@@ -137,3 +137,68 @@ No tests were run as part of this audit, consistent with the project decision to
 - Inspect the full Worker route handlers and Firestore rules tests for edge cases around account deletion, token expiry, replay, quota and legacy-client compatibility.
 - Verify whether GitHub CI is absent or hosted externally; if absent, propose a non-deploying CI workflow.
 - Reconcile Shatsu product features against these backend contracts before source implementation.
+
+## 9. Permission call-site follow-up
+
+This pass inspected concrete feature implementations and separated permissions with direct evidence from those that still need a complete call-site search. The following are source-level findings, not runtime verification.
+
+| Permission | Evidence / likely owner | Audit disposition |
+|---|---|---|
+| `RECORD_AUDIO` | `AudioRecognitionManager` owns voice search and music identification; it uses Android `SpeechRecognizer` and `AudioRecord`. | Feature-backed. Keep only with clear user-initiated permission flow, visible listening state, and stop/release behavior. Verify the UI requests permission immediately before capture. |
+| `FOREGROUND_SERVICE_CONNECTED_DEVICE` | `ConnectPresenceService` calls `startForeground` with `FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE`; it exists to maintain the signed-in account's Connect handoff/presence while the task remains in Recents. | Feature-backed. Keep service non-sticky and user-visible; ensure Android 14+ service-type prerequisites and notification behavior are satisfied. |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | `AuralisMediaService` is the MediaLibraryService/MediaSession playback owner. | Core playback permission. Preserve background playback and media controls. |
+| `FOREGROUND_SERVICE_DATA_SYNC` | Manifest declaration exists, but this pass did not establish a matching service declaration/start path. | Unverified. Trace service type and all WorkManager/JobScheduler paths before retaining or removing. |
+| `RUN_USER_INITIATED_JOBS` | `PlaylistDownloadJobService` is an API 34+ JobService for user-initiated playlist downloads and publishes progress/completion notifications. | Feature-backed. Verify its JobScheduler scheduling call, job constraints, persisted user intent, and cancellation path. |
+| `REQUEST_INSTALL_PACKAGES` | `UpdateChecker` retrieves release metadata and APK URLs; this pass did not yet verify the installer handoff path. | Unverified. Find the exact install intent/PackageInstaller flow and confirm Play distribution policy before retaining. |
+| `CHANGE_NETWORK_STATE` | `ConnectivityMonitor` registers a default network callback and reads capabilities; the inspected code does not change network selection/state. | Likely unnecessary, but do not remove until whole-branch call-site search is done. `ACCESS_NETWORK_STATE` is the permission that directly matches the inspected monitor. |
+| `MODIFY_AUDIO_SETTINGS` | Audio output/effects and routing surfaces exist, but the complete platform API call map was not completed. | Keep pending targeted audit of AudioManager, routing, volume and effects calls. |
+| `WRITE_EXTERNAL_STORAGE` (max API 28) | Legacy external-storage compatibility declaration; download/export implementation not fully traced here. | Verify legacy API 28 path and modern scoped-storage behavior before removal. |
+| `WAKE_LOCK` | Playback and background operations are present; exact acquisition/release sites were not mapped in this pass. | Core candidate, but require balanced acquire/release and bounded lifetime evidence. |
+| `POST_NOTIFICATIONS` | Foreground playback, Connect presence, downloads and update notifications use notification channels/builders. | Feature-backed on Android 13+; ensure runtime request is contextual and denial degrades gracefully. |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | API/network clients and ConnectivityMonitor. | Core network permissions. |
+
+### Component and exported-surface checks
+- `ConnectPresenceService` is non-exported, non-sticky and not boot-started; this avoids advertising a phantom device after the app task is closed.
+- `AuralisMediaService` is exported for Android media/platform integration. Preserve its MediaLibraryService intent filters and permission boundaries.
+- Firebase messaging service is non-exported.
+- FileProvider is non-exported.
+- Launcher aliases are exported intentionally; verify every alias target and intent filter during UI/package-identity changes.
+- `PlaylistDownloadJobService` is a platform JobService. Verify it remains non-exported and protected by the required JobService permission in the manifest.
+- Automotive/TV and media receivers are platform integration surfaces; do not remove them as unused UI merely because they are not visible in the phone navigation.
+
+## 10. Backend edge-case review
+
+### Worker authentication and account isolation
+- Worker routes authenticate the bearer Firebase ID token before selecting the account object; UID is taken from verified claims and passed through trusted internal headers.
+- Library admin routes are unavailable (404) unless the server-only admin secret is configured. Migration begin additionally checks a pilot allowlist.
+- Listen Together explicitly allows anonymous Firebase identities for guest participation; Connect and library routes use non-anonymous authentication.
+- Tokens are checked at connection and expiry is carried to Durable Objects; sockets are closed/filtered when expired on relevant events. As already documented, this does not provide immediate revocation of a still-valid token.
+- Connect device identifiers are account-scoped but client-selected. They are not proof of a physical device and should not be presented as such in UI or security claims.
+
+### Library and data integrity
+- Library edits are persisted before acknowledgement, use operation IDs for duplicate detection, revisions/epochs for concurrency, bounded operation payloads and bounded push deltas.
+- Library migration has a server-controlled authority state and a Firestore write fence, plus explicit export/verify/import/commit/abort/rollback actions. Treat migration as an operational workflow with backups and operator review, not an app-startup side effect.
+- Listening events are keyed by timestamp and track ID, merged by maximum listened duration, and bounded per day and per push. Preserve stable event IDs, UTC day bucketing and clear-before semantics.
+- Account restore and local Room migration remain independent compatibility layers; do not conflate cloud-library migration with local database schema migration.
+
+### Listen Together
+- Worker assigns one Durable Object per room code and one active socket per user per room; replaced sockets lose command authority.
+- Room state is stored in Durable Object SQLite; transient playback/presence fields use socket attachments to survive hibernation without writing every heartbeat.
+- Empty rooms are cleaned up after a bounded interval and stale-host rooms are closed after a longer threshold.
+- Firestore remains a compatibility/fallback path. Any client UI changes must not imply every room is hosted by Cloudflare or that old Firestore rooms are migrated automatically.
+- Room codes are identifiers, not secrets; access control comes from Firebase authentication and the room protocol's membership/host checks. Avoid exposing room metadata in logs or analytics.
+
+### Firestore test coverage
+- Existing emulator suites cover Connect ownership/lease/version transitions, cross-account isolation, anonymous guest denial for Connect, document shape/size limits, playback intent monotonicity, and the library migration fence against old-client writes.
+- Worker test script covers auth, Connect core/server, library storage/bridge/migration/automatic import, settings, listening history and Together core/server.
+- Test source presence is not evidence of passing status. These suites were not executed in this batch.
+
+## 11. Integration readiness consequences
+
+Before source implementation or a consolidated build:
+1. Produce an exact manifest permission-to-call-site table for every remaining permission, including the install handoff and audio routing APIs.
+2. Verify all declared services/receivers/providers are correctly exported, protected and typed for target SDK 35.
+3. Add non-deploying CI for Android/shared tests, Worker tests and Firestore emulator rules tests if no external CI exists.
+4. Add dependency/license report generation and an explicit inventory for local Discord SDK binaries, native ABIs, fonts, artwork and sound assets.
+5. Decide distribution channel and update strategy before retaining `REQUEST_INSTALL_PACKAGES`; Play Store policy differs from direct APK distribution.
+6. Keep current backend protocol and database compatibility unchanged during UI and brand integration.
