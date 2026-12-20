@@ -222,3 +222,19 @@ Complete exact manifest/service call-site verification and prepare the integrati
 - Specify Shatsu design tokens, typography, artwork-derived color rules, surfaces, motion, accessibility and player surfaces.
 - Preserve Android media-session, Android Auto, launcher and notification entry points.
 - Keep this phase specification-led; no APK build or repeated testing before the integrated feature set is ready.
+
+
+## Batch 2 progress — navigation and screen inventory
+
+- Added `docs/SHATSU_NAVIGATION_INVENTORY.md`.
+- Commit: `718407d229f3083bea50bff7da7e75ac98a30876`.
+- Confirmed current primary destinations are Home, Explore and Library; selected tab/origin state is saveable but this is not a full Navigation Compose back stack.
+- Mapped global playback surfaces, Profile/account, Settings, History, Stats/Wrapped, Listen Together sheet/popup, Connect picker, recognition modal, Ambient Mode player presentation, updater and nested Search/Library states.
+- Identified an important naming collision: current "Ambient Mode" is a landscape Now Playing/lyrics presentation, while Shatsu's Adventuring Ambient is the separate immersive soundscape product feature.
+- Proposed five Shatsu destinations: Listen, Search, Library, Together and Ambient, with a persistent mini player and global profile/settings entry.
+- Documented Back precedence, nested-stack expectations and platform entry points that must survive navigation redesign.
+- This is a source-level inventory, not a complete deep-link or runtime audit. Intent/PendingIntent creation sites, Android Auto browse tree, updater return flow, and exact per-tab restoration remain open.
+- No UI implementation, builds, tests, APKs, deployments, releases, account migrations or production changes were performed.
+
+### Next Batch 2 work
+Define Shatsu's visual system: design tokens, typography, color/artwork palette behavior, surface hierarchy, navigation dock, mini-player/Now Playing surfaces, motion and accessibility rules. Keep it specification-led until the design system is coherent.
