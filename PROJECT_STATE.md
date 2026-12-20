@@ -143,3 +143,29 @@ Complete Batch 0 by mapping the major Android modules and configuration dependen
 7. Complete dependency/license/configuration inventory and CI/build prerequisite review.
 
 Current status: **initial architecture map documented; Batch 1 is still in progress.**
+
+
+## Batch 1 progress — playback, navigation, persistence and provider migration
+
+- Added `docs/SHATSU_PROVIDER_MIGRATION_PLAN.md` in commit `dc6730da3137ddfc60adf9cd68b4d2ce8a59eff7`.
+- Confirmed current primary destinations are Home, Explore and Library. Listen Together is a separate room surface and Ambient is currently a separate overlay/surface, so Batch 2 must map the complete navigation/back-stack before redesign.
+- Confirmed the catalog repository can select Spotify search/artist/album results and falls back to YouTube in some failure paths. Spotify is not just a display label.
+- Confirmed Spotify sessions contain cookies/tokens in private SharedPreferences. Hiding Spotify must not silently sign the user out or erase credentials.
+- Confirmed Spotify playlist import and library flows, resolver aliases, optional lyrics Spotify IDs, and Spotify-specific lyrics matching are present.
+- Confirmed local Room tracks/playlists use opaque string IDs and playlist cross refs. Favorites, history and play counts reference track IDs; downloads use logical IDs as file/metadata keys; account restore also treats IDs as opaque strings.
+- Confirmed lyrics retrieval is a multi-provider cascade with word/syllable timing and caching. Spotify is an optional matching hint and legacy metadata, not the sole lyrics provider.
+- Confirmed Listen Together includes host/guest command permissions, approval, queue edit validation, drift correction, clock offset estimation, heartbeat and room lifecycle logic.
+- Confirmed Sound Studio uses a single Media3 AudioProcessor chain with mixer, stage, spatial, clarity, reverb, loudness and 8D processors. Ambient should remain an independent source and must not inspect or process the music stream.
+- No source code, provider settings, credentials, cloud documents, database records or APKs were changed. No tests were run.
+
+### Remaining Batch 1 work
+
+1. Finish exact player/service lifecycle and failure-handoff map, including audio focus, process death and playback restoration.
+2. Finish the complete navigation/deep-link/back-stack inventory.
+3. Finish Room migration and destructive-fallback review with all entity/DAO relationships and tests.
+4. Map Firebase auth, account sync, Connect, Together backend contracts and server rules.
+5. Complete dependency/license/native asset and Android permission inventory.
+6. Verify build prerequisites and CI/test workflows.
+7. Produce the final feature readiness matrix and implementation gates.
+
+Current status: **architecture and provider migration documented; Batch 1 remains in progress.**
