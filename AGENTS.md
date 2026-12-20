@@ -114,3 +114,45 @@ val isMac = System.getProperty("os.name").orEmpty().lowercase().contains("mac")
 
 ## 4. Environment & Endpoints
 The root `gradle.properties` supplies the production Connect endpoint for Android and Windows. Keep Connect enabled in normal builds, including releases for UI testing. Preserve the app ID, signing key, and installed app data when updating via ADB.
+
+
+---
+
+# Shatsu Product-Specific Agent Rules
+
+These rules extend the upstream Auralis guidance above. They do not replace its platform/build instructions.
+
+## Product direction
+- This fork is the Shatsu product. Keep the app's identity, copy, icons, package identity and user experience aligned with Shatsu as decisions are implemented.
+- Treat Auralis as the technical foundation and preserve mature functionality unless a Shatsu decision explicitly changes it.
+- YouTube Music is the only active music catalog/playback provider direction. Do not add Audius or Spotify as active playback/catalog choices.
+- Before removing legacy provider code, trace imports, persisted IDs, migration, lyrics matching and backend contracts. Do not break existing user libraries to simplify the UI.
+- Shatsu Music is the primary brand/experience reference. Keep its signature music and lyric experience in mind.
+
+## User-approved delivery workflow
+- Work in small, documented batches with real repository changes.
+- Do not build or deliver an interim APK. The owner wants feature integration completed first, followed by one consolidated build and QA cycle.
+- Do not merge, publish, deploy, migrate production accounts, change live service configuration or rotate credentials without explicit owner approval.
+- Do not reset, force-push, rewrite history or overwrite upstream work.
+- Preserve the upstream `AGENTS.md`, build instructions, platform-specific rules and license notices.
+
+## Design and UX
+- Prefer minimal, intuitive navigation and a premium, calm visual language.
+- Avoid clutter, duplicate routes, inert controls, fake data and decorative motion that delays interaction.
+- Provide loading, empty, error and success states for every real user flow.
+- Respect accessibility, touch target sizing, reduced motion and battery-saving behavior.
+
+## Adventuring Ambient
+- Treat Adventuring Ambient as a first-class feature, not a generic sound-effects toggle.
+- Initial worlds: Medieval Fantasy, Cyberpunk, Enchanted Forest, Ancient Ruins, Ocean Voyage, Desert Nomad, Snowbound, Cozy Tavern and Space Odyssey.
+- Use weighted event pools, cooldowns, anti-repeat memory, quiet gaps, concurrency limits and deterministic seeds for reproducibility.
+- Use stereo pan/distance attenuation as baseline; enable platform spatialization only when supported.
+- Keep ambient audio independent from music playback. Never inspect, extract, proxy or transform the YouTube Music stream.
+- Track provenance and license for every bundled sound. Never rip game, film, streaming or YouTube audio.
+
+## Technical safety
+- Keep secrets, OAuth credentials, Firebase configuration, signing keys, local properties and personal data out of Git.
+- Never invent production endpoints or silently turn on production services.
+- Review dependency and asset licenses before adding or distributing them.
+- Do not claim a feature works until its implementation and verification evidence exist.
+- Keep Android as the primary product target. Do not expand desktop scope until the owner-approved Android feature inventory is integrated.
