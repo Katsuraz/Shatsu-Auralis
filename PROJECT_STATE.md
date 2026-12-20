@@ -109,6 +109,13 @@ The product must retain Shatsu's own identity and design language. Auralis is th
 - Performed an initial README, license, project-guidelines, Gradle and source-tree audit.
 - No app code, production settings, or APKs changed/created yet.
 
+
+- Added Shatsu-specific rules to the existing upstream `AGENTS.md`, preserving the original Auralis guidance.
+- Added `docs/SHATSU_PRODUCT_BLUEPRINT.md` and `docs/SHATSU_INTEGRATION_MATRIX.md`.
+- Confirmed upstream is GPL-3.0 and that the fork contains a large native Android/Compose codebase with Media3, Room, DataStore, lyrics, rooms, Sound Studio and account/sync subsystems.
+- Flagged high-priority review items: unofficial InnerTube/NewPipe playback path, Spotify catalog/import coupling, production sync configuration, manifest cleartext traffic, and optional Discord SDK dependencies.
+- No source implementation, production configuration, or APK changed/created.
+
 ## Next action
 
 Complete Batch 0 by mapping the major Android modules and configuration dependencies, then write the integration matrix and Batch 1 decision record.
