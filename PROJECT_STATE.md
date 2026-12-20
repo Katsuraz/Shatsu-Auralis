@@ -169,3 +169,22 @@ Current status: **initial architecture map documented; Batch 1 is still in progr
 7. Produce the final feature readiness matrix and implementation gates.
 
 Current status: **architecture and provider migration documented; Batch 1 remains in progress.**
+
+## Latest batch: dependency and backend audit
+
+- Added `docs/SHATSU_DEPENDENCY_BACKEND_AUDIT.md`.
+- Commit: `31c0ff3c504b528cd88d2362905f61237efb2939`.
+- Updated source-level map of the three independent cloud systems: account/library sync, Connect, and Listen Together.
+- Documented Firebase identity and data ownership boundaries, Firestore rule protections, Cloudflare Durable Object routing, staging/production separation, and compatibility requirements.
+- Recorded security/release risks for follow-up: globally enabled cleartext traffic, release build currently using debug signing, BuildConfig-embedded provider credentials, Firebase config kept local, and token-revocation/account-deletion limitations.
+- Recorded manifest permission/component inventory and the need to map every permission to its actual runtime call site before cleanup.
+- Captured dependency versions, native/local SDK constraints, GPL-3.0 and third-party notice obligations.
+- No GitHub Actions workflows were present in the inspected branch tree; only `.github/FUNDING.yml` was found.
+- No builds, tests, deployments, Firebase changes, Worker changes, or production mutations were performed.
+
+### Next audit work
+1. Finish permission/exported-component call-site mapping.
+2. Inspect Worker route handlers and rule tests for edge cases and old-client compatibility.
+3. Resolve the complete dependency graph and license inventory, including local/native artifacts.
+4. Confirm CI status and prepare a non-deploying verification workflow if needed.
+5. Reconcile product features against the backend contracts before implementation.
