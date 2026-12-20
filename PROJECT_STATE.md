@@ -238,3 +238,19 @@ Complete exact manifest/service call-site verification and prepare the integrati
 
 ### Next Batch 2 work
 Define Shatsu's visual system: design tokens, typography, color/artwork palette behavior, surface hierarchy, navigation dock, mini-player/Now Playing surfaces, motion and accessibility rules. Keep it specification-led until the design system is coherent.
+
+
+## Batch 2 progress — Shatsu visual system
+
+- Added `docs/SHATSU_VISUAL_SYSTEM.md`.
+- Commit: `9ae701f6d7ea001d7a4b6b01db49b4708afb98e0`.
+- Defined Shatsu's proposed obsidian/lavender dark foundation and warm-neutral light companion, semantic colors, typography scale, spacing, shapes and elevation.
+- Specified artwork-reactive accent behavior that keeps navigation, core surfaces and text contrast stable; reuse the existing artwork palette engine rather than creating another extractor.
+- Defined restrained glass/blur rules and opaque low-power fallbacks.
+- Specified five-destination navigation dock, persistent mini-player, expanded Now Playing, queue/lyrics hierarchy, motion tokens, iconography and accessibility requirements.
+- Added theme preference migration constraints so existing Auralis choices are not silently reset.
+- This is a specification only. No theme or UI source was changed, and no build/test was run.
+- Still open before broad UI implementation: finish route/deep-link/intent inventory, map existing theme persistence keys and typography, and inspect current player/dock component boundaries so the redesign can be integrated without breaking MediaSession or existing user settings.
+
+### Next Batch 2 work
+Complete the source-level design implementation map: identify theme preference keys and migration behavior, typography/font resources, navigation dock and mini-player component boundaries, player/lyrics/queue composables, and reusable surface components. Then prepare a sequenced implementation contract before changing UI code.
