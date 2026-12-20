@@ -202,3 +202,23 @@ Current status: **architecture and provider migration documented; Batch 1 remain
 
 ### Next batch
 Complete exact manifest/service call-site verification and prepare the integration-readiness checklist: required compatibility contracts, test gates, CI, asset/dependency licensing and release blockers. Then close Batch 1 audit and move to the next planned integration phase without producing an APK.
+
+
+## Batch 1 closure — integration readiness baseline
+
+- Added `docs/SHATSU_INTEGRATION_READINESS.md`.
+- Commit: `5e2657c9c047ed8feca0bda9c700dc81d27422d4`.
+- Consolidated the non-negotiable data/provider/backend/media compatibility contracts and the final consolidated verification matrix.
+- Added a validation-only CI proposal with explicit prohibition on deployment, release publishing and production mutations.
+- Classified manifest permissions and exported components by current evidence, including unresolved call-site checks. No permission was removed.
+- Recorded release blockers: debug signing configuration, global cleartext allowance, extractable BuildConfig values, local native SDK reproducibility, full license/asset inventory, privacy/account deletion and distribution policy.
+- Closed Batch 1 as an architecture/readiness baseline only. Exact permission call-site closure, full license graph, complete navigation/player lifecycle audit, playback policy review and runtime verification remain open gates.
+- No source implementation, builds, tests, APKs, deployments, releases, account migrations or production mutations were performed.
+
+### Next phase — Batch 2: Shatsu visual identity and navigation architecture
+
+- Inventory every current route, screen, overlay, deep link, notification/media action and back-stack transition.
+- Define the minimal destination hierarchy and entry points for Listen, Search, Library, Together, Ambient and Settings.
+- Specify Shatsu design tokens, typography, artwork-derived color rules, surfaces, motion, accessibility and player surfaces.
+- Preserve Android media-session, Android Auto, launcher and notification entry points.
+- Keep this phase specification-led; no APK build or repeated testing before the integrated feature set is ready.
