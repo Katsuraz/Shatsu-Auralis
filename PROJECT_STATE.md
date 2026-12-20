@@ -254,3 +254,19 @@ Define Shatsu's visual system: design tokens, typography, color/artwork palette 
 
 ### Next Batch 2 work
 Complete the source-level design implementation map: identify theme preference keys and migration behavior, typography/font resources, navigation dock and mini-player component boundaries, player/lyrics/queue composables, and reusable surface components. Then prepare a sequenced implementation contract before changing UI code.
+
+
+## Batch 2 progress — design implementation source map
+
+- Added docs/SHATSU_DESIGN_IMPLEMENTATION_MAP.md.
+- Commit: c88ef4fd28cdd1dd8ef6dacfa8f163e05760da7f.
+- Mapped Android theme/color owners, artwork palette cache, theme settings screen and existing AppearanceSettingsDataStore preference keys.
+- Confirmed current Android typography uses Outfit for display/headings and Plus Jakarta Sans for body/labels through the Google Fonts provider; a BBH Bartle font resource exists but is not the primary Material typography family.
+- Mapped the existing app shell, current three-destination enum, bottom chrome/inset coordination, mini-player compatibility wrapper and actual mini-player renderer.
+- Mapped Now Playing, Player/Lyrics/Queue tabs, fixed-height inline lyric preview, optimistic queue reorder and guest permission constraints.
+- Documented safe preference migration rules and a source implementation order that reuses the existing theme and player architecture.
+- No UI source was changed. No builds, tests, emulator runs or APKs were produced.
+
+### Next Batch 2 work
+
+Complete the remaining focused source review before UI implementation: trace the full theme preview/save flow, identify the exact bottom dock and destination content branches, and map Now Playing callback/component boundaries. Then produce the component-level implementation contract. Continue deferring builds and testing until the integrated feature set is ready.
