@@ -1,0 +1,114 @@
+# Shatsu Project State
+
+Updated: 2026-12-21
+Repository: https://github.com/Katsuraz/Shatsu-Auralis
+Working branch: `shatsu/product-foundation`
+Upstream: `Shreyanshh071/Auralis`
+Base branch: `main`
+
+## Current direction
+
+Shatsu is being rebuilt on the Auralis Android-native foundation. This repository is a real GitHub fork of Auralis. The previous `Katsuraz/Shatsu` repository is preserved and is not being overwritten.
+
+The product must retain Shatsu's own identity and design language. Auralis is the technical/product foundation, not the final brand or a mandate to copy every Auralis feature unchanged.
+
+## User-approved workflow constraints
+
+- Integrate and plan the full feature set before producing an Android APK.
+- Do not create interim APKs or ask the user to repeatedly test incomplete builds.
+- Perform one consolidated build and QA pass after the planned integrations are ready.
+- Do not merge, publish releases, deploy services, migrate accounts, or change production configuration without explicit approval.
+- Continue work in small batches. A user message of `next` means advance the next batch with actual repository work.
+- Preserve upstream functionality unless a documented Shatsu product decision requires changing it.
+- Avoid destructive history rewrites and keep the original Shatsu repository intact.
+
+## Baseline audit
+
+- Fork confirmed: `fork=true`, parent/source `Shreyanshh071/Auralis`.
+- Default branch: `main`; working branch: `shatsu/product-foundation`.
+- Upstream is a large Kotlin/Compose Android + Compose Multiplatform desktop monorepo.
+- Android stack includes Jetpack Compose, Material 3, AndroidX Media3/ExoPlayer, Room, DataStore, Coroutines/Flow, OkHttp, Firebase Auth/Firestore, NewPipe Extractor and a custom InnerTube client.
+- Existing feature areas include YouTube Music search/playback, background media session, lyrics aggregation and word/syllable synchronization, library/playlists, downloads/cache, Listen Together, device handoff, Sound Studio, artwork/theming, listening stats, recognition and Android Auto.
+- Existing source also contains Spotify catalog/import and other third-party integrations. These require product-scope and dependency review; do not remove them blindly before mapping dependencies and migration implications.
+- Existing project guidance includes extensive Android/desktop build and platform-specific rules. Read and preserve these before code changes.
+- Android build configuration currently requires production endpoint Gradle properties for Connect and account/library/together sync. It also contains provider configuration fields. Do not substitute fake endpoints or secrets.
+- The upstream README and LICENSE identify GPL-3.0. Keep copyright/license notices and review bundled dependency licenses before redistributing builds.
+
+## Product principles
+
+1. **Shatsu identity:** premium, minimal, calm, expressive music experience. Visual direction should feel polished and intentional, not like a reskinned generic player.
+2. **YouTube Music as the sole active music catalog/playback direction:** no Audius or Spotify as active music providers in the Shatsu product. Existing import/migration compatibility must be audited separately before removal.
+3. **Native Android first:** Compose, Media3, native lifecycle and system media controls. Avoid reverting to the old WebView app architecture.
+4. **Reliable playback:** background playback, lock-screen controls, audio focus, queue persistence, and interruption handling must be real and tested.
+5. **Lyrics are a signature feature:** preserve Auralis's advanced lyric pipeline and integrate Shatsu Music's lyric presentation/identity where compatible.
+6. **Adventuring Ambient:** immersive, randomized themed soundscapes (Medieval Fantasy, Cyberpunk, Enchanted Forest, Ancient Ruins, Ocean Voyage, Desert Nomad, Snowbound, Cozy Tavern, Space Odyssey), with layered events, anti-repeat scheduling, quiet gaps, spatial positioning and environmental acoustics. Ambient audio remains a separate layer and must not extract or process the music stream.
+7. **Sound Studio:** retain and evaluate Auralis audio effects and mixer. Add Shatsu-specific controls only after mapping the current DSP chain and performance cost.
+8. **Listen Together:** preserve room sync, queue, permissions and recovery behavior; rebrand and improve UX without breaking protocol compatibility.
+9. **No fake functionality:** no inert controls, fabricated search results, pretend sync, fake audio visualization, or unverified capability claims.
+10. **Privacy and safety:** never commit credentials, personal user data, local config, signing keys or production account data.
+
+## Planned batches
+
+### Batch 0 — Foundation and audit (current)
+- Confirm fork, working branch, repository structure, project instructions, licensing and build gates.
+- Establish Shatsu project state and product blueprint.
+- Inventory major Android subsystems, provider integrations, external services, assets and test coverage.
+- Identify upstream-specific features that must be preserved, adapted, deprecated or removed.
+
+### Batch 1 — Product architecture and dependency decisions
+- Map app startup/navigation, player lifecycle, media session, catalog/search, persistence, lyrics, rooms, account sync, Sound Studio and appearance.
+- Audit YouTube Music integration and its regional/third-party dependency risks.
+- Audit Firebase/Connect endpoints, OAuth/client IDs, Discord SDK requirements and build-time configuration.
+- Decide how to retain account/library compatibility while removing Spotify/Audius from the active product experience.
+- Produce an integration matrix and a migration/deprecation plan before implementation.
+
+### Batch 2 — Shatsu visual identity and navigation
+- Define design tokens, typography, surfaces, motion, artwork colors, navigation hierarchy and player surfaces.
+- Keep navigation minimal and predictable, with clear access to Listen, Search/Explore, Library, Rooms, Ambient and Settings.
+- Apply the Shatsu Music mod as the primary brand/experience reference.
+
+### Batch 3 — Core music experience
+- Native YouTube Music discovery/search, artist/album/playlist pages, queue, persistent playback and background behavior.
+- Keep provider boundaries explicit and error states honest.
+
+### Batch 4 — Lyrics and immersive player
+- Preserve word/syllable sync, duet/speaker handling, translation/romanization and lyric presentation.
+- Adapt Shatsu Music's visual language without regressing Auralis lyric timing.
+
+### Batch 5 — Library, rooms and social
+- Library, playlists, history, favorites, listening stats, Listen Together, invites/chat/room controls and account sync.
+- Preserve compatibility where existing users or room protocols depend on it.
+
+### Batch 6 — Sound Studio and Adventuring Ambient
+- Integrate Sound Studio and design a native ambient engine with deterministic randomized scheduling, bounded voices, mix controls, spatialization fallbacks and licensed audio assets.
+- Ambient must coexist with music without accessing the music stream.
+
+### Batch 7 — Shatsu polish and platform integration
+- Artwork-driven themes, battery/performance modes, notifications, Android Auto, accessibility, onboarding, app identity and settings.
+- Review desktop modules and decide whether they remain in scope or are deferred; Android is the primary target.
+
+### Batch 8 — Consolidated verification
+- Run unit, integration, instrumentation and static checks as appropriate.
+- Verify build configuration without exposing secrets.
+- Produce one consolidated Android build only after feature integration is complete.
+- Perform device QA for playback/background behavior, lyrics, rooms, downloads, ambient, audio focus, low-memory behavior and accessibility.
+- Report known limitations honestly. No release or deployment without explicit approval.
+
+## Important technical and compliance gates
+
+- Auralis's YouTube playback relies on custom InnerTube/NewPipe-related mechanisms. These are unofficial integrations and can break when YouTube changes; review their current implementation and terms before modifying them.
+- Do not add audio extraction, stream proxying, DRM/Premium bypass, hidden ad blocking or copied third-party audio assets.
+- Auralis's GPL-3.0 license is a project-level constraint. Preserve notices and source availability obligations for distributed derivative builds; verify each dependency's license separately.
+- Keep upstream remote history and branch relationship intact. Prefer focused commits and avoid broad mechanical rewrites.
+- Never enable production sync or change live Firebase/Cloudflare settings as part of local feature work.
+
+## Last completed work
+
+- Verified the new repository is a fork of `Shreyanshh071/Auralis`.
+- Created working branch `shatsu/product-foundation` from `main`.
+- Performed an initial README, license, project-guidelines, Gradle and source-tree audit.
+- No app code, production settings, or APKs changed/created yet.
+
+## Next action
+
+Complete Batch 0 by mapping the major Android modules and configuration dependencies, then write the integration matrix and Batch 1 decision record.
