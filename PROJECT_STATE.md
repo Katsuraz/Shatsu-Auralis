@@ -188,3 +188,17 @@ Current status: **architecture and provider migration documented; Batch 1 remain
 3. Resolve the complete dependency graph and license inventory, including local/native artifacts.
 4. Confirm CI status and prepare a non-deploying verification workflow if needed.
 5. Reconcile product features against the backend contracts before implementation.
+
+## Latest batch: permission and backend edge-case follow-up
+
+- Expanded `docs/SHATSU_DEPENDENCY_BACKEND_AUDIT.md` with concrete permission call-site findings and backend protocol edge cases.
+- Commit: `924e9c2ed2b713e8fe9ddff20f89620d8a67d6d5`.
+- Confirmed `RECORD_AUDIO` is used by voice search/music recognition; Connect presence and media playback have explicit foreground-service owners; playlist downloads use an API 34+ user-initiated JobService.
+- Flagged `CHANGE_NETWORK_STATE` as likely unnecessary based on the inspected ConnectivityMonitor (which reads network state rather than changing it), but did not remove it.
+- `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `MODIFY_AUDIO_SETTINGS`, `WAKE_LOCK`, and legacy storage still need exact call-site verification.
+- Reviewed Worker authentication, anonymous Together guest boundary, account-scoped Durable Objects, library idempotency/revisions/migration fence, listening-history merge rules, and Together room cleanup/hibernation behavior.
+- Existing Firestore emulator tests and Worker tests cover meaningful security and compatibility cases, but were not run.
+- No source implementation, builds, tests, deployments, or production changes were made.
+
+### Next batch
+Complete exact manifest/service call-site verification and prepare the integration-readiness checklist: required compatibility contracts, test gates, CI, asset/dependency licensing and release blockers. Then close Batch 1 audit and move to the next planned integration phase without producing an APK.
