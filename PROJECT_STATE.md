@@ -286,3 +286,24 @@ Complete the remaining focused source review before UI implementation: trace the
 ### Next Batch 2 work
 
 Batch 2 specification and source mapping are now sufficiently complete to prepare the integrated visual implementation change. Before source edits, finish the remaining platform-entry audit (deep links, notification PendingIntents, Android Auto browse tree and tab restoration) and decide exact destination behavior for Together and Adventuring Ambient. Do not build or test incrementally; retain the single consolidated verification gate.
+
+
+## Batch 2 progress — Android platform navigation audit
+
+- Added `docs/SHATSU_PLATFORM_NAVIGATION_AUDIT.md`.
+- Commit: `72656efe2632f12719ecee15b338b58fc4b84d28`.
+- Confirmed MainActivity is a singleTask launcher target; no general Shatsu app-link/deep-link filter exists. Discord's custom scheme is an isolated OAuth callback.
+- Mapped intent-extra routing, updater notification entry, download notification PendingIntents and media-session activity launch behavior.
+- Confirmed selected top-level destination is saveable, while nested detail-origin and visited-tab state are not a durable full back stack.
+- Mapped Android Auto's independent MediaLibraryService browse tree and music-only sections. Shatsu's Ambient and Together tabs should not be mirrored into the car browse tree by default.
+- Defined intended Shatsu destination contracts: Together owns persistent room state across tab changes; Ambient owns explicit Adventuring Ambient playback and remains distinct from the existing Ambient Mode player presentation; Library owns download/job entry; Settings/Profile remains global.
+- Recorded typed route parsing, notification identity, back-stack, process-death and runtime verification safeguards.
+- This was source inspection only. No UI/source implementation, tests, builds, APKs, production payloads, backend services or account data changed.
+
+### Remaining Batch 2 platform work
+
+- Complete repository-wide PendingIntent/notification producer inventory, including all FCM payload producers, shortcuts/widgets and third-party callbacks.
+- Finish exact route/back-stack restoration contract and notification destination semantics.
+- After the platform entry map is closed, begin the integrated Shatsu visual/navigation source implementation without interim builds or APKs.
+
+Current status: **visual system and component contract documented; platform navigation audit added; source implementation has not started.**
