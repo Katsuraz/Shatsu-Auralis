@@ -91,7 +91,8 @@ class AmbientEventDirector(
         require(nowMs >= 0L)
         if (activeOneShots >= preset.maxConcurrentOneShots) return null
         val previousAt = lastEventAt
-        if (previousAt != null && nowMs - previousAt < preset.events.minOfOrNull { it.minGapMs }!!) return null
+        val minimumGap = preset.events.minOfOrNull { it.minGapMs } ?: return null
+        if (previousAt != null && nowMs - previousAt < minimumGap) return null
 
         val eligible = preset.events.filter { event ->
             nowMs - (lastPlayedAt[event.id] ?: Long.MIN_VALUE / 2) >= event.cooldownMs &&
