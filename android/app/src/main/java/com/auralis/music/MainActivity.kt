@@ -73,10 +73,11 @@ class MainActivity : ComponentActivity() {
             ?: intent.extras?.getString("NAV_DESTINATION")
             ?: intent.extras?.getString("nav_destination")
             ?: intent.extras?.getString("destination")
-        if (!explicit.isNullOrBlank()) return explicit
+        AppEntryRoute.parse(explicit)?.let { return it.id }
 
+        // Legacy FCM notifications without an explicit route continue to open the updater.
         if (intent.hasExtra("google.message_id") || intent.hasExtra("google.sent_time") || intent.hasExtra("from")) {
-            return "updater"
+            return AppEntryRoute.UPDATER.id
         }
         return null
     }
