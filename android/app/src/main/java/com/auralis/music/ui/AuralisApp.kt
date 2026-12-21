@@ -149,11 +149,7 @@ fun AuralisApp(
     val homeUiState by homeViewModel.uiState.collectAsState()
 
     val initialDestination = remember(appearanceSettings.defaultOpenTab) {
-        when (appearanceSettings.defaultOpenTab) {
-            "Explore" -> AppDestination.EXPLORE
-            "Library" -> AppDestination.LIBRARY
-            else -> AppDestination.HOME
-        }
+        AppDestination.fromStoredValue(appearanceSettings.defaultOpenTab)
     }
     // Saveable (as are the open player and header pages below): when Android reclaims the app in
     // the background, coming back must land where the user left, not on a fresh start.
@@ -329,11 +325,7 @@ fun AuralisApp(
     var hasAppliedDefaultTab by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(appearanceSettings.defaultOpenTab) {
-        val target = when (appearanceSettings.defaultOpenTab) {
-            "Explore" -> AppDestination.EXPLORE
-            "Library" -> AppDestination.LIBRARY
-            else -> AppDestination.HOME
-        }
+        val target = AppDestination.fromStoredValue(appearanceSettings.defaultOpenTab)
         if (!hasAppliedDefaultTab) {
             currentDestination = target
             hasAppliedDefaultTab = true
