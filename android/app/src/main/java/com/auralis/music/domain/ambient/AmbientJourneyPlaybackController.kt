@@ -57,10 +57,10 @@ class AmbientJourneyPlaybackController(
         return change?.current
     }
 
-    fun currentScene(): AmbientComposedScene? = journey.currentScene()
+    fun currentScene(): AmbientComposedScene? = if (started) journey.currentScene() else null
 
     fun stop(fadeOutMs: Long = 500L) {
-        playback.stop()
+        playback.stop(fadeOutMs)
         activeLayerIds = emptySet()
         eventDirector = null
         started = false
