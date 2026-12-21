@@ -37,6 +37,7 @@ class AmbientJourneyPlaybackController(
         val change = journey.poll(nowMs)
         if (change != null) {
             applyScene(change.previous, change.current)
+            pendingEvent = null
             eventDirector = directorFor(change.current, seedFor(change.current.environment))
         }
 
