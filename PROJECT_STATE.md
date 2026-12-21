@@ -380,3 +380,19 @@ Trace the root navigation transition and existing Together/Ambient overlay entry
 ### Next source batch
 
 Audit and integrate the feature entry points behind the future Together and Adventuring Ambient destinations. Together must preserve its existing room session and guest permissions; Adventuring Ambient must get its own engine and state rather than reusing the existing Ambient Mode music-player surface.
+
+## Source integration progress — Adventuring Ambient foundation
+
+- Added `domain/ambient/AdventuringAmbient.kt` with nine stable world IDs and initial presets: Medieval Fantasy, Cyberpunk, Enchanted Forest, Ancient Ruins, Ocean Voyage, Desert Nomad, Snowbound, Cozy Tavern and Space Odyssey.
+- Added typed layer roles, spatial positions, validated layer/event definitions, and a seeded weighted event director with cooldowns, recent-event suppression, minimum spacing and a concurrent-one-shot limit.
+- The director is intentionally independent from audio playback. No sound files, network retrieval, playback engine, foreground service or music-stream inspection were added. Preset asset IDs are logical catalog references only; the next integration must provide a licensed asset manifest and an audio-engine boundary before playback can be wired.
+- Added `AdventuringAmbientTest.kt` for world coverage, deterministic scheduling, repeat suppression and voice limits. Tests remain unexecuted under the no-interim-build policy.
+- Together's existing `ListenTogetherManager` and `ListenTogetherViewModel` remain the session and permission authorities. No parallel room state or alternate permission path was introduced.
+- Commits:
+  - `4ed3050bbdce2f83aaddb78d56fd89615a3b974f` — ambient domain model and presets.
+  - `53525cbd324677c9fceac9c19b13e1bbbe2ce69e` — empty event-pool guard.
+  - `a7888cece0b1bcaafe6b0b279d2e67219fa16289` — ambient director tests.
+
+### Next source batch
+
+Define the licensed ambient asset manifest and resolver contract, including attribution, source/license metadata, duration, loop points, checksum and cache constraints. Then connect the event director to an isolated playback engine without coupling it to the YouTube Music player.
