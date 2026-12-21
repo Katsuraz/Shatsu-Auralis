@@ -558,3 +558,14 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - Added `docs/SHATSU_AMBIENT_SCENE_COMPOSITION.md` documenting composition, world travel affinities and asset readiness.
 - Important remaining integration: the composer currently defines logical asset IDs and returns complete scene models; the live service/UI scheduler still needs to consume these models and translate scene changes into `AmbientSceneMixPlan` voice diffs. Actual licensed sound files are still not present.
 - No build or tests run, per the deferred consolidated verification plan.
+
+
+## Adventuring Ambient journey-to-playback integration
+
+- Added `AmbientJourneyPlaybackController` to connect the world-scoped journey session, scene composer, event director and playback coordinator.
+- Starting a journey now submits a composed initial scene with world/environment layers and acoustic profile to the playback engine.
+- Environment transitions diff stable layer IDs, fade out removed layers, fade in newly introduced layers, and apply the new environment's acoustic profile through the existing scene contract.
+- The controller advances from an explicit caller-supplied monotonic time via `tick`; it owns no hidden scheduler or background thread. A lifecycle-aware service/UI owner must call it while playback is active.
+- Scene event pools are passed into a world/environment-scoped event director. Eligible events become non-looping signature-event voice requests, while the playback coordinator continues enforcing the hard voice and one-shot limits.
+- Added unit tests for initial scene submission, transition timing/layer-plan updates and stop behavior. Tests/builds remain deferred to the consolidated verification pass.
+- Remaining integration: the Android foreground service still needs to own and tick this controller, expose selected world/mix settings through service commands, and handle audio focus/device interruptions. Real audio playback also remains unavailable until the manifest contains legitimate licensed assets.
