@@ -475,3 +475,12 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - File IO and hashing are synchronous by contract and must be called from an IO/worker dispatcher, never the audio render thread.
 - Added local repository tests for import, verification, tampering, invalid manifest metadata and removal. Tests have not been run, in accordance with the deferred consolidated verification plan.
 - No real ambient audio assets were downloaded or bundled. Catalog provenance and licensing remain mandatory before any asset is shipped.
+
+## Adventuring Ambient — PCM preparation and bounded cache
+
+- Added the canonical prepared PCM model: signed 16-bit interleaved stereo at 48 kHz.
+- Added the `AmbientPcmDecoder` platform boundary. Concrete Android codec decoding is not yet implemented; this keeps source-format decoding separate from the render path.
+- Added `PreparedAmbientVoice`, a reusable cursor that copies into caller-owned buffers without allocating, supports manifest-derived loop points and marks non-looping voices finished.
+- Added a byte-bounded LRU cache for decoded PCM with deterministic eviction and accounting.
+- Added tests for PCM reads, loop wrapping, LRU eviction, oversized assets and replacement accounting. Tests remain unexecuted pending the consolidated verification pass.
+- The next implementation step is a concrete Android decoder that uses platform codecs off the render thread and normalizes supported source formats to the canonical PCM representation.
