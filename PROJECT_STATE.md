@@ -341,3 +341,17 @@ Close the route/state implementation contract: define how fresh launch, saved to
 ### Next implementation batch
 
 Begin the integrated navigation foundation: stable destination identifiers and legacy mapping, typed activity entry routes, then update root routing and the five-item dock as one coherent source change. Keep existing media/session and feature state owners intact. Do not build or test until the planned integrations are complete.
+
+## Source integration progress — external entry-route validation
+
+- Added `android/app/src/main/java/com/auralis/music/AppEntryRoute.kt` with a typed, allowlisted external-entry route model.
+- Updated `MainActivity.extractNavDestination` to accept only recognized updater aliases from explicit intent extras. Unknown or arbitrary destination strings are ignored instead of being forwarded into the app shell.
+- Preserved the legacy Firebase notification fallback to the updater when no explicit route is supplied.
+- Kept in-app navigation separate from external intent routing. This is intentional: internal destinations such as Listen, Search, Library, Together and Ambient are not yet exposed as externally addressable routes.
+- No manifest intent filters, exported components, notification producers, media-session behavior, or backend payloads were changed.
+- No APK build or tests were run, in line with the consolidated-verification workflow.
+- Commits: `1f19dccfd4f7373a56b124d9ee60a6ce4515a592`, `55291157b5dfab5e5923afb4af36994f550e17a1`.
+
+### Next source batch
+
+Map all exhaustive destination switches and current overlay ownership, then implement the five-destination Shatsu shell as one coordinated change without breaking existing player, Together, Ambient Mode, or nested Search/Library state.
