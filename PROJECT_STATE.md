@@ -448,3 +448,19 @@ Define the engine-facing playback contract and a bounded mixer/session controlle
 ### Next ambient integration
 
 Design the concrete Android backend decision and lifecycle boundary: evaluate the current Media3/ExoPlayer music service without reusing it as the ambient renderer, then select a dedicated low-overhead mixer path with explicit audio focus, foreground-service and process-death behavior. Keep platform implementation separate from the pure domain contract until that decision is documented.
+
+## Architecture decision — Android ambient rendering backend
+
+- Added `docs/SHATSU_AMBIENT_ANDROID_BACKEND_DECISION.md`.
+- Selected a dedicated Kotlin PCM mixer backed by streaming Android `AudioTrack` as the first Android backend. Oboe/AAudio is deferred unless profiling proves AudioTrack cannot meet the measured performance target.
+- Rejected using multiple Media3/ExoPlayer instances as ambient voices: Adventuring Ambient remains separate from the YouTube Music player and MediaSession.
+- Specified the asset repository, off-thread decoder/prepared voice pipeline, bounded preallocated mixer, AudioTrack adapter and explicit ambient service responsibilities.
+- Defined shared app-level audio-focus arbitration so ambient does not request a competing focus gain while Shatsu music owns focus. Ambient-only playback must still respect other apps' focus.
+- Defined explicit user-started foreground playback, notification controls, noisy-route pause, safe device recreation, and stop-on-process-death behavior. No automatic playback after process death or reboot.
+- Defined initial budgets (12 voices, 3 one-shots), stereo spatial mapping without unsupported binaural claims, shared low-cost reverb, low-power mode and performance acceptance gates.
+- This is an architecture decision only. No AudioTrack implementation, new service, manifest permission, notification, native dependency or runtime behavior was added.
+- Commit: `fa40083b6512efbbfb17a68c74c64488cb086edc`.
+
+### Next ambient implementation batch
+
+Implement the asset repository contract and local asset integrity pipeline: map logical catalog IDs to app-private files, verify SHA-256 and size, represent availability and failure states, and provide bounded off-thread preparation hooks. Do not add network downloading or actual sound assets until source/license review and storage policy are complete.
