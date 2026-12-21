@@ -323,3 +323,21 @@ Current status: **visual system and component contract documented; platform navi
 ### Next Batch 2 work
 
 Close the route/state implementation contract: define how fresh launch, saved top-level destination, notification entry routes, nested Search/Library state, player overlays, Together room state and Ambient playback state interact through activity recreation and process death. Then begin the integrated navigation + visual implementation in one coherent source batch, still deferring builds and tests until consolidated QA.
+
+
+### Batch 2 progress — navigation state and restoration contract
+
+- Added `docs/SHATSU_NAVIGATION_STATE_CONTRACT.md`.
+- Commit: `c56bf5011da43ed716cd347d33a534e0f7e5d299`.
+- Defined explicit stable IDs for Listen, Search, Library, Together and Ambient, including legacy Home/Explore mappings.
+- Defined one-time launch precedence for validated notification/deep-link entries, saved shell state, default-tab preference and safe Listen fallback.
+- Separated shell, nested route, global presentation and feature-session state ownership.
+- Specified Search/Library nested restoration, same-tab re-tap and Back behavior.
+- Defined Together room and Ambient engine invariants across tab switches and process recreation; neither feature session may be owned by a disposable tab composable.
+- Required conservative process-death recovery: do not auto-start Ambient or resurrect stale transient overlays; validate room/job/entity identifiers before opening.
+- Added consolidated regression gates for entry-route validation, player/media-session continuity, room state, ambient lifecycle and route restoration.
+- No source implementation, tests, builds, APKs, notification payloads, production services or account data were changed.
+
+### Next implementation batch
+
+Begin the integrated navigation foundation: stable destination identifiers and legacy mapping, typed activity entry routes, then update root routing and the five-item dock as one coherent source change. Keep existing media/session and feature state owners intact. Do not build or test until the planned integrations are complete.
