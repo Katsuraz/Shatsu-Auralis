@@ -79,11 +79,19 @@ Initial world presets:
 - Cozy Tavern
 - Space Odyssey
 
+Adventure journey system:
+- A world preset is a theme, not a fixed location. During a session, the listener can move through a randomized sequence of environments that fit that world.
+- Environment examples include open air, underwater, caves, forest paths, dense forest, ancient interiors, settlements, tavern interiors, ship decks, mountain passes, desert dunes, snow caverns and spacecraft interiors.
+- Scene transitions use weighted selection, randomized dwell times, anti-repeat memory and transition pacing. They should feel like travelling, not abrupt playlist shuffling.
+- Transitions may be suggested by the world journey director and optionally exposed as user-controlled journey styles (guided, balanced, calmer, more surprising). Do not force frequent scene changes.
+- Each environment changes its own ambience beds, event pool, spatial placement and acoustic profile. Entering a cave should introduce enclosed reflections and distant drips; going underwater should soften high frequencies, narrow/alter spatial cues and introduce bubbles or submerged movement; emerging into open air should restore width, clarity and distant wildlife.
+- World identity and environment identity are separate: the same cave can sound different in a medieval fantasy, cyberpunk or space-adventure journey.
+
 Engine requirements:
 - Weighted event pools, cooldowns, seeded randomization, anti-repeat memory and quiet gaps.
-- Layered beds, ambience, one-shots and rare signature events.
+- Layered beds, ambience, one-shots and rare signature events, selected by both world and current environment.
 - Stereo pan and distance attenuation baseline; optional platform spatial audio only when supported.
-- Reverb/occlusion/filtering profiles per scene with low-power fallbacks.
+- Reverb/occlusion/filtering profiles per environment with low-power fallbacks.
 - Manual per-layer controls and conservative music-to-ambience balance.
 - Separate audio path; no inspection, extraction or transformation of the YouTube Music stream.
 - Asset provenance manifest including creator, source URL, license, attribution, retrieval date, edits, duration, loop points and checksum.
