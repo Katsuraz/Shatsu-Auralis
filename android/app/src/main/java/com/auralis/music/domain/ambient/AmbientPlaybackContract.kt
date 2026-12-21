@@ -122,6 +122,8 @@ class AmbientPlaybackCoordinator(
 
     fun activeVoiceCount(): Int = activeVoices.size
 
+    fun activeOneShotCount(): Int = activeVoices.values.count { it.role == AmbientLayerRole.SIGNATURE_EVENT }
+
     fun stop(fadeOutMs: Long = 500L) {
         engine.stop(fadeOutMs)
         activeVoices.clear()
