@@ -484,3 +484,13 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - Added a byte-bounded LRU cache for decoded PCM with deterministic eviction and accounting.
 - Added tests for PCM reads, loop wrapping, LRU eviction, oversized assets and replacement accounting. Tests remain unexecuted pending the consolidated verification pass.
 - The next implementation step is a concrete Android decoder that uses platform codecs off the render thread and normalizes supported source formats to the canonical PCM representation.
+
+## Adventuring Ambient — Android codec decoding
+
+- Added `AndroidMediaCodecAmbientPcmDecoder`, which decodes verified local audio files with Android `MediaExtractor` and `MediaCodec`.
+- Supports decoded PCM16 and PCM-float output, mono or stereo source audio, and normalizes to 48 kHz stereo PCM16.
+- Applies manifest loop-point metadata to the prepared PCM frame range.
+- Decoder is synchronous by design and must run on a worker/IO dispatcher; it has no network access and must never run on the real-time audio callback.
+- Added `AmbientVoicePreparationService` to connect catalog lookup, verified local-file resolution, decoding and byte-bounded cache reuse.
+- Added tests for cache reuse and rejection of missing assets before decoding.
+- Tests/builds remain deferred. Platform codec behavior, codec compatibility across Android devices, large-file memory limits and loop-boundary quality still require consolidated device verification.
