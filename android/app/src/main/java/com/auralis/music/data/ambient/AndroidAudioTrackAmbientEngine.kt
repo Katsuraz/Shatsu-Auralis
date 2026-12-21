@@ -55,6 +55,10 @@ class AndroidAudioTrackAmbientEngine(
 
     override fun start() {
         if (state == AmbientPlaybackState.PLAYING) return
+        if (state == AmbientPlaybackState.PAUSED) {
+            resume()
+            return
+        }
         if (state == AmbientPlaybackState.STOPPED) prepare()
         val minimum = AudioTrack.getMinBufferSize(
             SAMPLE_RATE,
@@ -66,7 +70,7 @@ class AndroidAudioTrackAmbientEngine(
         val track = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
             )
