@@ -55,9 +55,9 @@ class LocalAmbientAssetRepositoryTest {
     @Test
     fun `checksum mismatch is not exposed as a playable file`() = withRepository { repository, directory ->
         val file = File(directory, "forest-wind.ogg")
-        file.writeBytes("tampered ambience".toByteArray())
+        file.writeBytes("forest ambiencE".toByteArray())
         val check = repository.inspect("forest.wind")
-        assertEquals(AmbientAssetFileStatus.SIZE_MISMATCH, check.status)
+        assertEquals(AmbientAssetFileStatus.CHECKSUM_MISMATCH, check.status)
         assertNull(check.file)
     }
 
