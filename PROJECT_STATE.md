@@ -355,3 +355,17 @@ Begin the integrated navigation foundation: stable destination identifiers and l
 ### Next source batch
 
 Map all exhaustive destination switches and current overlay ownership, then implement the five-destination Shatsu shell as one coordinated change without breaking existing player, Together, Ambient Mode, or nested Search/Library state.
+
+## Source integration progress — stable destination identities
+
+- Added stable product route IDs to the existing top-level destinations: Listen (`listen`), Search (`search`) and Library (`library`).
+- Added a single compatibility resolver that accepts both the new IDs and legacy Auralis preference values (`home`, `explore`, `library`).
+- Updated both initial destination selection and the one-time default-tab application in `AuralisApp` to use that resolver.
+- Unknown stored values safely resolve to Listen. Existing enum names and current three-page rendering remain unchanged, avoiding a partial five-tab shell that would route users into unimplemented pages.
+- This is navigation groundwork, not completion of the five-destination UI. Together and Ambient still need to be wired to their existing feature surfaces as first-class destinations in a coordinated follow-up.
+- No build or tests were run, per the agreed consolidated verification workflow.
+- Commits: `73ac7dd002f7b71884d4cdd1a7af85fd3410bb33`, `ebc427d3909278811f4656a40533e5a257363178`.
+
+### Next source batch
+
+Trace the root navigation transition and existing Together/Ambient overlay entry points, then add those two destinations as intentional feature routes without duplicating their session state or confusing the existing Ambient Mode player screen with Adventuring Ambient.
