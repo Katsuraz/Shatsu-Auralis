@@ -1,7 +1,6 @@
 package com.auralis.music.domain.ambient
 
 import java.net.URI
-import java.time.LocalDate
 
 /** Only assets with an explicit reusable provenance record can enter the ambient catalog. */
 enum class AmbientAssetLicense {
@@ -31,9 +30,10 @@ data class AmbientAssetManifestEntry(
 ) {
     init {
         require(assetId.isNotBlank() && fileName.isNotBlank())
+        require(!fileName.contains("/") && !fileName.contains("\\") && fileName != "." && fileName != "..")
         require(creator.isNotBlank() && licenseName.isNotBlank())
         require(sourceUrl.isNotBlank() && isValidSource(sourceUrl))
-        require(retrievedOn.isNotBlank() && runCatching { LocalDate.parse(retrievedOn) }.isSuccess)
+        require(Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(retrievedOn))
         require(durationMs > 0L && sizeBytes > 0L)
         require(sha256.matches(Regex("^[a-fA-F0-9]{64}$")))
         require((loopStartMs == null) == (loopEndMs == null))
@@ -46,7 +46,7 @@ data class AmbientAssetManifestEntry(
     companion object {
         private fun isValidSource(value: String): Boolean = runCatching {
             val uri = URI(value)
-            uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank()
+            uri.scheme == "https" && !uri.host.isNullOrBlank()
         }.getOrDefault(false)
     }
 }
