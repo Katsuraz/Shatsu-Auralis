@@ -464,3 +464,14 @@ Design the concrete Android backend decision and lifecycle boundary: evaluate th
 ### Next ambient implementation batch
 
 Implement the asset repository contract and local asset integrity pipeline: map logical catalog IDs to app-private files, verify SHA-256 and size, represent availability and failure states, and provide bounded off-thread preparation hooks. Do not add network downloading or actual sound assets until source/license review and storage policy are complete.
+
+## Adventuring Ambient — local asset repository
+
+- Added `LocalAmbientAssetRepository` as an app-private, catalog-backed file store.
+- Imports consume a supplied stream, write to a temporary file, enforce the manifest byte-size limit, verify SHA-256, and only then finalize the local file.
+- Resolution exposes only files that pass both declared-size and checksum verification.
+- Missing, altered, oversized, undersized and checksum-mismatched assets are rejected rather than silently substituted.
+- Asset paths are canonicalized and constrained to the repository directory; the repository has no network client.
+- File IO and hashing are synchronous by contract and must be called from an IO/worker dispatcher, never the audio render thread.
+- Added local repository tests for import, verification, tampering, invalid manifest metadata and removal. Tests have not been run, in accordance with the deferred consolidated verification plan.
+- No real ambient audio assets were downloaded or bundled. Catalog provenance and licensing remain mandatory before any asset is shipped.
