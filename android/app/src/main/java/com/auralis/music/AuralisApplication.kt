@@ -17,8 +17,8 @@ class AuralisApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        // Register the native Adventuring Ambient composition root. It refuses to start until
-        // the licensed asset catalog has been installed and supplied by the asset-pack layer.
+        // Register the native Adventuring Ambient composition root. It loads and verifies the
+        // bundled, provenance-aware sound pack when the user explicitly starts ambient playback.
         com.auralis.music.service.AdventuringAmbientService.engineFactory =
             com.auralis.music.data.ambient.AndroidAmbientRuntimeFactory::create
         com.auralis.music.util.CrashDiagnostics.install(this)
