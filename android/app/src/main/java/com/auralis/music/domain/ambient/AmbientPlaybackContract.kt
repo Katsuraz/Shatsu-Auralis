@@ -93,7 +93,9 @@ class AmbientPlaybackCoordinator(
         val resultingIds = retained.keys + plan.startVoices.map { it.voiceId }
         require(resultingIds.distinct().size == resultingIds.size) { "Scene plan contains duplicate voice IDs" }
         require(resultingIds.size <= settings.maxVoices) { "Scene plan exceeds the configured voice budget" }
-        require(plan.startVoices.count { it.role == AmbientLayerRole.SIGNATURE_EVENT } <= settings.maxOneShots) {
+        val resultingOneShots = retained.values.count { it.role == AmbientLayerRole.SIGNATURE_EVENT } +
+            plan.startVoices.count { it.role == AmbientLayerRole.SIGNATURE_EVENT }
+        require(resultingOneShots <= settings.maxOneShots) {
             "Scene plan exceeds the one-shot budget"
         }
 
