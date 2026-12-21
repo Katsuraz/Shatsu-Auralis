@@ -494,3 +494,13 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - Added `AmbientVoicePreparationService` to connect catalog lookup, verified local-file resolution, decoding and byte-bounded cache reuse.
 - Added tests for cache reuse and rejection of missing assets before decoding.
 - Tests/builds remain deferred. Platform codec behavior, codec compatibility across Android devices, large-file memory limits and loop-boundary quality still require consolidated device verification.
+
+## Adventuring Ambient — real-time PCM mixer foundation
+
+- Added `AmbientPcmMixer`, a fixed-capacity 48 kHz stereo block mixer with preallocated voice slots and scratch/delay buffers.
+- Supports multiple prepared voices, voice admission limits, per-voice gain, fade-in/fade-out envelopes, center/left/right/rear/distant positioning, shared low-pass filtering, shared delay/reverb feedback, and bounded soft clipping.
+- Rendering writes into caller-owned PCM16 storage and does not allocate per frame. Voice preparation and cache access remain outside the render path.
+- Added mixer tests covering output, voice limits, fade completion and acoustic-profile application.
+- This is the DSP/mixing core only, not yet the production Android output engine. AudioTrack lifecycle, a bounded cross-thread command queue, device buffer sizing/underrun recovery, and music/audio-focus coordination remain pending.
+- Acoustic reverb is currently a lightweight shared feedback-delay effect, not convolution reverb or a physically modeled room. Spatial positions are stereo panning approximations; true HRTF/binaural rendering is not implemented.
+- No build or tests were run, per the deferred consolidated verification plan.
