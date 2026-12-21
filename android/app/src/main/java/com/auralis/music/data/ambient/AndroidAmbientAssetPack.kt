@@ -7,7 +7,6 @@ import com.auralis.music.domain.ambient.AmbientAssetFormat
 import com.auralis.music.domain.ambient.AmbientAssetLicense
 import com.auralis.music.domain.ambient.AmbientAssetManifestEntry
 import com.auralis.music.domain.ambient.LocalAmbientAssetRepository
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.FileNotFoundException
 
@@ -89,8 +88,10 @@ object AndroidAmbientAssetPack {
         val invalid = mutableListOf<String>()
 
         for (entry in pack.catalog.all()) {
-            val check = runCatching { repository.inspect(entry.assetId) }.getOrElse {
-                invalid += "${entry.assetId}: ${it.message ?: "manifest validation failed"}"
+            val check = try {
+                repository.inspect(entry.assetId)
+            } catch (error: Exception) {
+                invalid += "${entry.assetId}: ${error.message ?: "manifest validation failed"}"
                 continue
             }
             if (check.status == AmbientAssetFileStatus.VERIFIED) {
