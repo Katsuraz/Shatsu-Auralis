@@ -270,3 +270,19 @@ Complete the source-level design implementation map: identify theme preference k
 ### Next Batch 2 work
 
 Complete the remaining focused source review before UI implementation: trace the full theme preview/save flow, identify the exact bottom dock and destination content branches, and map Now Playing callback/component boundaries. Then produce the component-level implementation contract. Continue deferring builds and testing until the integrated feature set is ready.
+
+
+## Batch 2 progress — component-level UI implementation contract
+
+- Added docs/SHATSU_UI_COMPONENT_IMPLEMENTATION_CONTRACT.md.
+- Commit: 63ef5b318d489b657b79e129aa37a9b890e5b85f.
+- Traced ThemeAndColorsScreen preview generation and persistence behavior: theme/palette changes save immediately; surface-style changes use a short debounce and flush pending changes on disposal.
+- Identified AuralisFloatingDock.kt as the actual three-item dock renderer and documented its contextual action, collapse/expand, inset and artwork-blur contracts.
+- Mapped AuralisApp root routing behavior, same-tab detail reset, overlay closure, lazy ViewModel creation and distinction between existing Ambient Mode and the planned Adventuring Ambient feature.
+- Captured the full NowPlayingModal callback surface and the NowPlayingTabHost lazy composition/reduced-motion behavior as compatibility contracts for visual refactoring.
+- Listed existing navigation/dock/queue tests and the additional focused regression cases required before consolidated QA.
+- No source UI or tests were changed or run. No build or APK was produced.
+
+### Next Batch 2 work
+
+Batch 2 specification and source mapping are now sufficiently complete to prepare the integrated visual implementation change. Before source edits, finish the remaining platform-entry audit (deep links, notification PendingIntents, Android Auto browse tree and tab restoration) and decide exact destination behavior for Together and Adventuring Ambient. Do not build or test incrementally; retain the single consolidated verification gate.
