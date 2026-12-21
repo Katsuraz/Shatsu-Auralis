@@ -17,6 +17,10 @@ class AuralisApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        // Register the native Adventuring Ambient composition root. It refuses to start until
+        // the licensed asset catalog has been installed and supplied by the asset-pack layer.
+        com.auralis.music.service.AdventuringAmbientService.engineFactory =
+            com.auralis.music.data.ambient.AndroidAmbientRuntimeFactory::create
         com.auralis.music.util.CrashDiagnostics.install(this)
         com.auralis.music.ui.i18n.AppLanguage.init(this)
         com.auralis.music.data.datastore.OnboardingStore.init(this,
