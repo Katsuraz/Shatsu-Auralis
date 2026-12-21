@@ -535,3 +535,14 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - The licensed catalog provider and actual asset pack are not yet present. Until they are supplied, the service logs a clear error and exits without starting playback. This is intentional and safer than placeholder audio.
 - Next integration work: define and load the versioned on-device asset manifest, package/import licensed assets, provide catalog resolution, and then wire the Ambient screen's selected world/environment/scene into service commands. Audio focus and route-change handling remain required before release.
 - No build or tests run, per the deferred consolidated verification plan.
+
+## Adventuring Ambient asset pack loader and installation
+
+- Added `AndroidAmbientAssetPack` to load schema-versioned `assets/ambient/manifest.json` metadata and construct the immutable licensed catalog.
+- Added parsing for stable asset IDs, filenames, formats, creator/source provenance, license and attribution, retrieval date, duration, loop points, SHA-256 and exact byte size. Existing domain validation rejects invalid metadata and requires attribution for CC-BY assets.
+- Added bundled asset installation from `assets/ambient/audio/` into app-private storage. Existing files are reused only when both size and SHA-256 match; missing/corrupt files are imported and verified before the runtime can be created.
+- Wired `AndroidAmbientRuntimeFactory` to load the pack, install/verify its assets, then compose the decoder, prepared-PCM cache, voice preparation and AudioTrack engine.
+- Added `docs/SHATSU_AMBIENT_ASSET_PACK.md` documenting the manifest schema, directory layout, rights requirements and install behavior.
+- Important limitation: no actual ambient audio files or populated manifest have been committed. We must not fabricate licenses, creators, source URLs, checksums or asset sizes. The loader is ready, but actual playback stays safely unavailable until real licensed assets are sourced and packed.
+- Pack delivery is currently bundled with the app; no network download or automatic pack update was added. A secure downloadable update flow needs a separate design.
+- No build or tests run, per the deferred consolidated verification plan.
