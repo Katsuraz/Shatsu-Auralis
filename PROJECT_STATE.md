@@ -515,3 +515,14 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - The adapter is not yet wired to a user-facing Ambient screen or a dedicated foreground service. Background lifecycle, notification/controls, audio focus policy, route changes, interruption handling, command queue overflow recovery, underrun telemetry and device-specific buffer tuning remain outstanding.
 - Stop currently uses a bounded caller-side wait while requesting silence; this needs refinement into a non-blocking asynchronous stop/fade lifecycle before production integration.
 - No builds or tests run. AudioTrack behavior requires final physical-device verification.
+
+## Adventuring Ambient — dedicated foreground service
+
+- Added `AdventuringAmbientService` as a separate, non-exported Android foreground service with the `mediaPlayback` service type.
+- Registered the service in the main manifest. Existing app-level `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions already cover this service; no new broad permissions were added.
+- Added explicit start, pause, resume and stop actions, a low-importance notification channel, and notification controls that open Shatsu, pause/resume the soundscape, or stop it.
+- Service returns `START_NOT_STICKY`; it does not restart ambient playback after process death and is not started on boot.
+- Playback engine construction is provided through an explicit `engineFactory` registration point. The actual catalog/repository/cache factory is not yet registered by application startup, and the Ambient UI does not yet invoke this service. Until that integration exists, a start request safely exits rather than creating an unconfigured engine.
+- Service control and engine stop work are dispatched away from the main thread. Final destruction and Android lifecycle behavior still require verification.
+- Remaining integration: register the engine factory with real manifest/catalog assets, connect Ambient UI controls and selected scene state, request/handle Android 13+ notification permission in context, handle audio focus/interruption and device route changes, and add service-level lifecycle tests.
+- No build or tests run, per the deferred consolidated verification plan.
