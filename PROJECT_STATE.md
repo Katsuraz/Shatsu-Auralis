@@ -414,3 +414,20 @@ Define the licensed ambient asset manifest and resolver contract, including attr
 ### Next ambient integration
 
 Create the asset provenance manifest and resolver around the combined world + environment model. The resolver must reject missing or unlicensed assets and support cache/loop metadata. After that, define the isolated ambient playback engine and crossfade/transition behavior.
+
+## Source integration progress — licensed ambient asset catalog
+
+- Added `domain/ambient/AmbientAssetCatalog.kt` as the metadata and resolver boundary for soundscape assets.
+- Manifest entries record stable asset ID, filename/format, creator, HTTPS source URL, license type/name, required CC-BY attribution, retrieval date, duration, optional loop points, SHA-256 checksum and file size.
+- Validation rejects duplicate IDs, unsafe filenames, malformed source/date/checksum metadata, invalid loop ranges and CC-BY assets without attribution.
+- Added an immutable catalog and resolver that fail closed when an asset is missing. No unverified placeholder can be treated as a playable asset.
+- No actual audio assets were imported, downloaded or licensed. Existing world/environment IDs remain logical references until a real, reviewed manifest is supplied.
+- Added `AmbientAssetCatalogTest.kt` for lookup, missing-asset rejection, duplicate IDs, attribution and loop metadata. Tests remain unexecuted pending consolidated QA.
+- Commits:
+  - `12acc70f2729da10961a5bf2ae1c81167c9f6658` — asset catalog contract.
+  - `15a96f699972bbdc64f9fcec75129897e16a9d00` — metadata validation hardening.
+  - `d580056e955a3b9ad3d848df04f8e16814e6affb` — catalog tests.
+
+### Next ambient integration
+
+Define the engine-facing playback contract and a bounded mixer/session controller: layer start/stop, one-shot scheduling, crossfades, per-layer gain/pan, music/ambient balance and lifecycle. Keep decoding, disk/network work and allocation out of any real-time audio callback. Do not connect this to the YouTube Music player or add unlicensed audio.
