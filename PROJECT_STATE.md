@@ -396,3 +396,21 @@ Audit and integrate the feature entry points behind the future Together and Adve
 ### Next source batch
 
 Define the licensed ambient asset manifest and resolver contract, including attribution, source/license metadata, duration, loop points, checksum and cache constraints. Then connect the event director to an isolated playback engine without coupling it to the YouTube Music player.
+
+## Product addition — randomized adventure environments
+
+- Added a second layer of variety to Adventuring Ambient: world themes now contain changing environments, so a session can feel like an actual journey rather than a static loop.
+- Initial environments include Open Air, Underwater, Cave, Forest Path, Dense Forest, Ruins Interior, Settlement, Tavern Interior, Ship Deck, Mountain Pass, Desert Dunes, Snow Cavern and Spacecraft Interior.
+- Added environment-specific acoustic profiles for reverb, decay, high-frequency damping, occlusion, optional low-pass filtering and stereo width.
+- Added `AmbientJourneyDirector` for seeded weighted scene selection, randomized dwell times and recent-scene suppression. Each environment has its own ambience bed and event pool; the audio engine will later combine world-specific and environment-specific content.
+- Added tests for scene transitions, no transition before a scene's minimum stay, and distinct underwater/cave/open-air acoustic behavior. Tests remain unexecuted until consolidated QA.
+- Updated the product blueprint to distinguish world theme from environment identity and describe the intended journey behavior.
+- No sound assets or playback engine were added in this batch. Asset provenance and engine integration remain required before these scene definitions can produce audio.
+- Commits:
+  - `76671f5a09446f3ef9ef21195ad65e23e7ab1a9c` — environment scenes and journey director.
+  - `641ede2c9d373c2414464561c7bd5542a19d444c` — journey tests.
+  - `2f0334b3fbb7c73169dd9d2fdf3a8f7c5737b34a` — product blueprint update.
+
+### Next ambient integration
+
+Create the asset provenance manifest and resolver around the combined world + environment model. The resolver must reject missing or unlicensed assets and support cache/loop metadata. After that, define the isolated ambient playback engine and crossfade/transition behavior.
