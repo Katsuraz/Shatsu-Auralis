@@ -122,8 +122,8 @@ class AmbientPlaybackCoordinator(
 
     fun activeVoiceCount(): Int = activeVoices.size
 
-    fun stop() {
-        engine.stop()
+    fun stop(fadeOutMs: Long = 500L) {
+        engine.stop(fadeOutMs)
         activeVoices.clear()
     }
 
