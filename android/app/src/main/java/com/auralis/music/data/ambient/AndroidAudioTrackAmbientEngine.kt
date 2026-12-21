@@ -195,11 +195,16 @@ class AndroidAudioTrackAmbientEngine(
             if (frames == 0) {
                 output.fill(0)
             }
-            val written = track.write(output, 0, output.size, AudioTrack.WRITE_BLOCKING)
-            if (written < 0) {
-                running.set(false)
-                state = AmbientPlaybackState.STOPPING
-                break
+            var offset = 0
+            while (offset < output.size && running.get()) {
+                val written = track.write(output, offset, output.size - offset, AudioTrack.WRITE_BLOCKING)
+                if (written < 0) {
+                    running.set(false)
+                    state = AmbientPlaybackState.STOPPING
+                    break
+                }
+                if (written == 0) break
+                offset += written
             }
         }
     }
