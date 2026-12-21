@@ -431,3 +431,20 @@ Create the asset provenance manifest and resolver around the combined world + en
 ### Next ambient integration
 
 Define the engine-facing playback contract and a bounded mixer/session controller: layer start/stop, one-shot scheduling, crossfades, per-layer gain/pan, music/ambient balance and lifecycle. Keep decoding, disk/network work and allocation out of any real-time audio callback. Do not connect this to the YouTube Music player or add unlicensed audio.
+
+## Source integration progress — isolated ambient playback contract
+
+- Added `domain/ambient/AmbientPlaybackContract.kt` with an engine adapter boundary separate from Auralis' YouTube Music player and Media3 music session.
+- Defined explicit STOPPED/PREPARING/PLAYING/PAUSED/STOPPING lifecycle states, scene mix plans, per-voice requests/stops and independent ambient mix settings.
+- Added a pure coordinator that enforces a configurable bounded voice budget and one-shot budget before delegating scene changes or events to the platform engine.
+- Ambient/music balance is represented as ambient-side gain only. The contract does not read, modify, duck or inspect the YouTube Music stream.
+- Required platform implementations to prepare/decode/cache assets away from the real-time audio callback; the callback must only consume prepared buffers and bounded parameters.
+- Added tests for mix delegation, scene plans, voice limits, one-shot capacity, engine refusal and release cleanup. Tests remain unexecuted until consolidated QA.
+- No concrete audio backend, Android service, asset download, sound file, or production playback behavior was added. Those require a separately reviewed implementation and lifecycle/permission design.
+- Commits:
+  - `509099234ee822c631bc9ab04930670bb3c09f75` — engine contract and coordinator.
+  - `eb3391fa9720b6d4316d78811499b152e264a04a` — contract tests.
+
+### Next ambient integration
+
+Design the concrete Android backend decision and lifecycle boundary: evaluate the current Media3/ExoPlayer music service without reusing it as the ambient renderer, then select a dedicated low-overhead mixer path with explicit audio focus, foreground-service and process-death behavior. Keep platform implementation separate from the pure domain contract until that decision is documented.
