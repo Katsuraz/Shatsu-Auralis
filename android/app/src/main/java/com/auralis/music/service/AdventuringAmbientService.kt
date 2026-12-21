@@ -43,8 +43,12 @@ class AdventuringAmbientService : Service() {
                 startForegroundCompat()
                 controlExecutor.execute {
                     if (destroyed) return@execute
-                    val active = engine ?: runCatching { engineFactory?.invoke(applicationContext) }
-                        .getOrNull()?.also { engine = it }
+                    val active = engine ?: runCatching {
+                        requireNotNull(engineFactory) { "Ambient engine factory is not registered" }
+                            .invoke(applicationContext)
+                    }.onFailure {
+                        android.util.Log.e(TAG, "Ambient runtime is not ready; playback was not started", it)
+                    }.getOrNull()?.also { engine = it }
                     if (active == null) {
                         stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelfResult(startId)
