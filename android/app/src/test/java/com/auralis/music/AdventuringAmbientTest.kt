@@ -1,6 +1,6 @@
 package com.auralis.music
 
-import com.auralis.music.domain.ambient.AmbientEventDefinition
+import com.auralis.music.domain.ambient.AmbientEnvironment\nimport com.auralis.music.domain.ambient.AmbientEnvironmentDefaults\nimport com.auralis.music.domain.ambient.AmbientJourneyDirector\nimport com.auralis.music.domain.ambient.AmbientEventDefinition
 import com.auralis.music.domain.ambient.AmbientEventDirector
 import com.auralis.music.domain.ambient.AmbientLayerDefinition
 import com.auralis.music.domain.ambient.AmbientLayerRole
