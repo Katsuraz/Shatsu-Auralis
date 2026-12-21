@@ -192,3 +192,39 @@ object AmbientSceneComposer {
     fun supportedEnvironments(world: AmbientWorld): List<AmbientEnvironment> =
         affinities.getValue(world).map { it.environment }
 }
+
+/** A world-scoped journey session that returns fully composed scenes, not bare locations. */
+data class AmbientJourneySceneChange(
+    val previous: AmbientComposedScene?,
+    val current: AmbientComposedScene,
+    val changedAtMs: Long
+)
+
+class AmbientWorldJourneySession(
+    val world: AmbientWorld,
+    seed: Long
+) {
+    private val director = AmbientJourneyDirector(
+        scenes = AmbientSceneComposer.journeyScenes(world),
+        seed = seed
+    )
+
+    private var activeScene: AmbientComposedScene? = null
+
+    fun currentScene(): AmbientComposedScene? = activeScene
+
+    fun begin(nowMs: Long): AmbientJourneySceneChange {
+        val transition = director.begin(nowMs)
+        val next = AmbientSceneComposer.compose(world, transition.to)
+        activeScene = next
+        return AmbientJourneySceneChange(null, next, transition.scheduledAtMs)
+    }
+
+    fun poll(nowMs: Long): AmbientJourneySceneChange? {
+        val transition = director.poll(nowMs) ?: return null
+        val previous = activeScene
+        val next = AmbientSceneComposer.compose(world, transition.to)
+        activeScene = next
+        return AmbientJourneySceneChange(previous, next, transition.scheduledAtMs)
+    }
+}
