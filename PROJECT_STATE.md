@@ -307,3 +307,19 @@ Batch 2 specification and source mapping are now sufficiently complete to prepar
 - After the platform entry map is closed, begin the integrated Shatsu visual/navigation source implementation without interim builds or APKs.
 
 Current status: **visual system and component contract documented; platform navigation audit added; source implementation has not started.**
+
+
+### Batch 2 progress — notification and PendingIntent follow-up
+
+- Extended `docs/SHATSU_PLATFORM_NAVIGATION_AUDIT.md` with a focused notification producer and PendingIntent identity review.
+- Commit: `15ad9c41039b893aa820bf1445c0c756688d1719`.
+- Confirmed three Android notification/session paths: Media3 playback session activity, per-job playlist download notifications/actions, and Firebase update/announcement notifications.
+- Recorded the FCM fixed notification ID/request code behavior and the need to validate the raw `nav_destination` payload through an allowlisted typed route parser.
+- Specified Library > Downloads job routing, route-free media-session app restoration, stable per-job PendingIntent identity and non-exported download action receiver preservation.
+- Confirmed the inspected tree has no dedicated Android widget/app-shortcut implementation in the reviewed paths; this is not claimed as an exhaustive repository-wide absence.
+- No server-side FCM payload producer, source implementation, notification behavior, tests, builds, APKs, backend services or account data were changed.
+- GitHub code search did not return usable matches, so the follow-up explicitly distinguishes confirmed call sites from the remaining exhaustive call-site verification requirement.
+
+### Next Batch 2 work
+
+Close the route/state implementation contract: define how fresh launch, saved top-level destination, notification entry routes, nested Search/Library state, player overlays, Together room state and Ambient playback state interact through activity recreation and process death. Then begin the integrated navigation + visual implementation in one coherent source batch, still deferring builds and tests until consolidated QA.
