@@ -526,3 +526,12 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - Service control and engine stop work are dispatched away from the main thread. Final destruction and Android lifecycle behavior still require verification.
 - Remaining integration: register the engine factory with real manifest/catalog assets, connect Ambient UI controls and selected scene state, request/handle Android 13+ notification permission in context, handle audio focus/interruption and device route changes, and add service-level lifecycle tests.
 - No build or tests run, per the deferred consolidated verification plan.
+
+## Ambient runtime composition
+
+- Added `AndroidAmbientRuntimeFactory` to compose the verified local asset repository, MediaCodec decoder, 32 MiB prepared-PCM cache, voice preparation service and AudioTrack engine.
+- Registered the runtime factory during `AuralisApplication.onCreate()`, so the service and app share a single explicit composition root rather than constructing partial dependencies in the service.
+- The runtime requires a registered licensed catalog provider and rejects an empty catalog. This prevents a silent AudioTrack from being presented as active ambient playback.
+- The licensed catalog provider and actual asset pack are not yet present. Until they are supplied, the service logs a clear error and exits without starting playback. This is intentional and safer than placeholder audio.
+- Next integration work: define and load the versioned on-device asset manifest, package/import licensed assets, provide catalog resolution, and then wire the Ambient screen's selected world/environment/scene into service commands. Audio focus and route-change handling remain required before release.
+- No build or tests run, per the deferred consolidated verification plan.
