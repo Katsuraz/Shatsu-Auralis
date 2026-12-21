@@ -546,3 +546,15 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - Important limitation: no actual ambient audio files or populated manifest have been committed. We must not fabricate licenses, creators, source URLs, checksums or asset sizes. The loader is ready, but actual playback stays safely unavailable until real licensed assets are sourced and packed.
 - Pack delivery is currently bundled with the app; no network download or automatic pack update was added. A secure downloadable update flow needs a separate design.
 - No build or tests run, per the deferred consolidated verification plan.
+
+## Adventuring Ambient world/environment composition batch
+
+- Added `AmbientSceneComposer`, which combines a selected world theme with a physical environment into a complete scene containing world layers, environment layers, contextual layers, merged event pools, acoustic profile and journey weighting.
+- Added explicit world/environment affinity maps for all nine worlds. Each world now has a curated set of plausible travel locations and weighted likelihoods rather than every world being allowed to visit every environment.
+- Added contextual sound design examples: Cyberpunk caves gain subterranean power textures and pipe-pressure events; Enchanted Forest caves gain glowing-root textures and root-whisper events; Ancient Ruins underwater scenes gain flooded-stone layers and submerged-mechanism events; Space Odyssey exteriors gain orbital ambience and solar-wind events.
+- Namespaced composed layer/event IDs as `world.`, `environment.` and `context.` to keep scene transitions collision-safe.
+- Added `AmbientWorldJourneySession`, which wraps the seeded journey director and returns fully composed previous/current scene changes suitable for playback crossfades.
+- Added `AmbientSceneComposerTest` coverage for every world's scene combinations, distinct theme identity under the same environment, merged/namespaced event pools, unsupported pair rejection, weighted journey choices and composed journey transitions.
+- Added `docs/SHATSU_AMBIENT_SCENE_COMPOSITION.md` documenting composition, world travel affinities and asset readiness.
+- Important remaining integration: the composer currently defines logical asset IDs and returns complete scene models; the live service/UI scheduler still needs to consume these models and translate scene changes into `AmbientSceneMixPlan` voice diffs. Actual licensed sound files are still not present.
+- No build or tests run, per the deferred consolidated verification plan.
