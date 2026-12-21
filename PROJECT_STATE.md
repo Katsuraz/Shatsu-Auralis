@@ -504,3 +504,14 @@ Implement the asset repository contract and local asset integrity pipeline: map 
 - This is the DSP/mixing core only, not yet the production Android output engine. AudioTrack lifecycle, a bounded cross-thread command queue, device buffer sizing/underrun recovery, and music/audio-focus coordination remain pending.
 - Acoustic reverb is currently a lightweight shared feedback-delay effect, not convolution reverb or a physically modeled room. Spatial positions are stereo panning approximations; true HRTF/binaural rendering is not implemented.
 - No build or tests were run, per the deferred consolidated verification plan.
+
+## Adventuring Ambient — Android AudioTrack output adapter
+
+- Added `AndroidAudioTrackAmbientEngine` implementing the existing `AmbientPlaybackEngine` contract.
+- Creates a native 48 kHz stereo PCM16 streaming `AudioTrack`, renders fixed 512-frame blocks on a dedicated audio-priority thread, and handles partial blocking writes.
+- Added a bounded command queue. The render thread alone mutates the mixer; asset decoding/preparation runs on a separate single-thread executor and submits already-prepared voices to the render queue.
+- Supports prepare/start/pause/resume/stop/release, scene voice preparation, one-shot preparation, mix updates and acoustic profile updates.
+- AudioTrack uses media usage attributes so ambient output is treated as media audio. The engine does not access, decode, inspect, or change the YouTube Music stream or its player volume.
+- The adapter is not yet wired to a user-facing Ambient screen or a dedicated foreground service. Background lifecycle, notification/controls, audio focus policy, route changes, interruption handling, command queue overflow recovery, underrun telemetry and device-specific buffer tuning remain outstanding.
+- Stop currently uses a bounded caller-side wait while requesting silence; this needs refinement into a non-blocking asynchronous stop/fade lifecycle before production integration.
+- No builds or tests run. AudioTrack behavior requires final physical-device verification.
