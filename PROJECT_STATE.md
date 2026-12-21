@@ -369,3 +369,14 @@ Map all exhaustive destination switches and current overlay ownership, then impl
 ### Next source batch
 
 Trace the root navigation transition and existing Together/Ambient overlay entry points, then add those two destinations as intentional feature routes without duplicating their session state or confusing the existing Ambient Mode player screen with Adventuring Ambient.
+
+## Source integration progress — navigation compatibility tests
+
+- Added `AppNavigationRouteTest.kt` covering the external updater allowlist, rejection of arbitrary internal destinations, legacy Auralis stored-tab compatibility, safe fallback behavior, and stable Shatsu route IDs.
+- The test source is committed but deliberately not executed yet. These tests will be included in the consolidated verification pass after the navigation and feature integrations are complete.
+- Existing three-page UI behavior is unchanged in this batch. The current Together sheet and Ambient Mode player remain distinct from the planned first-class Together and Adventuring Ambient destinations.
+- Commit: `fad7c29365d4bddff104ba1e15bdcd0cfc23bd7c`.
+
+### Next source batch
+
+Audit and integrate the feature entry points behind the future Together and Adventuring Ambient destinations. Together must preserve its existing room session and guest permissions; Adventuring Ambient must get its own engine and state rather than reusing the existing Ambient Mode music-player surface.
