@@ -109,3 +109,57 @@ Scope: Android manifest, activity entry handling, Compose destination restoratio
 - `android/app/src/main/java/com/auralis/music/data/download/PlaylistDownloadNotifications.kt`
 
 No source implementation, tests, builds, APKs, production notification payloads, backend services or account data were changed.
+
+
+## Follow-up: notification producers and PendingIntent identity
+
+The first pass above has now been extended with the concrete notification producers visible in the Android source tree.
+
+### Confirmed producers and launch semantics
+
+| Producer | Intent target / action | Identity and payload | Shatsu handling |
+|---|---|---|---|
+| Media3 playback session | MainActivity, or TvActivity in TV mode | Session activity PendingIntent, request code 0, immutable + update-current, SINGLE_TOP + CLEAR_TOP; no route extra | Restore the last valid app destination; never force Listen, Together or Ambient. |
+| Playlist download progress / paused / finished | MainActivity | Per-job request code derived from job ID; job ID extra; immutable + update-current; retry uses a separate retry request slot | Open Library > Downloads and select the validated job when that destination is implemented. |
+| Playlist download pause/resume/cancel/retry | Internal PlaylistDownloadActionReceiver | Broadcast PendingIntents use per-job request code plus action slot; receiver is non-exported; immutable + update-current | Keep actions as service/job operations, not top-level navigation. Preserve job/action validation. |
+| Firebase update / announcement notification | MainActivity | Current implementation uses fixed request code 2001 and fixed notification ID 9002; nav_destination data value is copied to NAV_DESTINATION; immutable + update-current | Replace raw string routing with a small allowlisted entry-route parser. Updater is the only currently established route. |
+
+### FCM-specific findings
+
+- AuralisFirebaseMessagingService subscribes to app_updates and announcements topics.
+- onMessageReceived() chooses nav_destination from the data payload, defaulting to updater, and forwards it as an intent extra.
+- The notification uses one fixed notification ID and one fixed PendingIntent request code. This means later notifications can replace/update the earlier notification and PendingIntent payload; this is acceptable only if the product intentionally treats these as a single update/announcement slot.
+- The nav_destination value is currently not validated at the notification producer. Validation must happen at the activity boundary, and producer-side allowlisting should be added when the payload contract is updated.
+- No server-side FCM payload producer was inspected in this pass. The Android client establishes the consumer contract only.
+
+### Inventory boundary and unresolved items
+
+- Confirmed Android manifest entry points include MainActivity, TvActivity, Discord Social SDK's custom-scheme authentication callback, MediaLibraryService, MediaButtonReceiver, Firebase messaging service, playlist download job service, internal download action receiver, FileProvider and the Connect presence service.
+- The inspected main Android source tree contains a playlist download notification producer, Firebase update/announcement notification producer and Media3 media-session notification/session activity path.
+- The repository tree did not expose a dedicated Android home-screen widget or app-shortcut implementation in the paths reviewed. This is a source-tree observation, not proof that no platform-generated or library-provided shortcut exists.
+- Discord OAuth callback is a third-party authentication callback, not a Shatsu deep link. Keep it separate from app route parsing.
+- No general app-link/custom URI scheme for Shatsu is declared on MainActivity.
+- GitHub's code-search endpoint returned no usable code-search matches in this audit session; this section is based on the concrete source files listed below, not a claim that every PendingIntent call site across every platform module has been exhaustively enumerated.
+- AppUpdateWorker and the playlist download action receiver do not create activity navigation PendingIntents in the inspected source. The worker is not an independent app-route producer.
+
+### Route and notification implementation contract
+
+1. Define a sealed/typed AppEntryRoute with a strict parser for the existing updater route and future first-party routes. Unknown or malformed values fall back to normal restoration.
+2. Give notification entry routes explicit, stable IDs (for example library_downloads plus an opaque job ID), never enum ordinals or arbitrary Compose route strings.
+3. Preserve notification action identity. For multiple download jobs, content/action PendingIntents must remain unique by stable request identity or data URI; do not accidentally collapse distinct jobs into the same token.
+4. Keep playback session activity PendingIntent route-free so lock-screen/media taps restore the current app state.
+5. Treat the FCM update/announcement notification as a single replaceable slot unless a product requirement says otherwise. If notifications become individually addressable, use stable per-message IDs and distinct PendingIntent identities.
+6. Validate opaque job IDs against the local download-job store before navigating to a job detail surface. A notification extra is input, not proof the job exists.
+7. Keep download action receivers non-exported and preserve immutable PendingIntent flags.
+8. Do not add Ambient or Together as notification defaults. Explicit room invitations or ambient-session controls require their own separately reviewed notification semantics.
+
+### Additional source owners inspected
+
+- android/app/src/main/java/com/auralis/music/service/AuralisFirebaseMessagingService.kt
+- android/app/src/main/java/com/auralis/music/service/AppUpdateWorker.kt
+- android/app/src/main/java/com/auralis/music/data/download/PlaylistDownloadActionReceiver.kt
+- android/app/src/main/java/com/auralis/music/data/sync/RoomActivity.kt
+- android/app/src/main/java/com/auralis/music/ui/tv/TvActivity.kt
+- android/app/src/main/java/com/auralis/music/data/download/PlaylistDownloadNotifications.kt
+
+This follow-up remains source inspection only. No payload producer, notification, manifest, activity, receiver, backend, account data, tests, build or APK was changed.
