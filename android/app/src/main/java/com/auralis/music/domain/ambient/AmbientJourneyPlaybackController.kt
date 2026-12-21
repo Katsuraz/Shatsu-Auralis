@@ -16,6 +16,7 @@ class AmbientJourneyPlaybackController(
     private val journey = AmbientWorldJourneySession(world, seed)
     private var eventDirector: AmbientEventDirector? = null
     private var eventSequence = 0L
+    private var pendingEvent: ScheduledAmbientEvent? = null
     private var activeLayerIds = emptySet<String>()
     private var started = false
 
@@ -40,9 +41,14 @@ class AmbientJourneyPlaybackController(
         }
 
         val director = eventDirector ?: return change?.current
-        val scheduled = director.nextEvent(nowMs, activeOneShotCount())
+        if (pendingEvent == null) {
+            pendingEvent = director.nextEvent(nowMs, playback.activeOneShotCount())
+        }
+        val scheduled = pendingEvent
         if (scheduled != null && scheduled.scheduledAtMs <= nowMs) {
             val event = scheduled.definition
+            director.markPlayed(event.id, nowMs)
+            pendingEvent = null
             val request = AmbientVoiceRequest(
                 voiceId = "event.${event.id}.${eventSequence++}",
                 assetId = event.assetId,
@@ -63,6 +69,7 @@ class AmbientJourneyPlaybackController(
         playback.stop(fadeOutMs)
         activeLayerIds = emptySet()
         eventDirector = null
+        pendingEvent = null
         started = false
     }
 
@@ -95,8 +102,6 @@ class AmbientJourneyPlaybackController(
         )
         activeLayerIds = nextLayers.keys
     }
-
-    private fun activeOneShotCount(): Int = 0 // The coordinator enforces the hard one-shot budget.
 
     private fun directorFor(scene: AmbientComposedScene, seed: Long) = AmbientEventDirector(
         preset = AmbientWorldPreset(
